@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "753461422152",
+    "project_id": "promtbeta-54cc8",
+    "storage_bucket": "promtbeta-54cc8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753461422152:android:51ae2d1cc6193fb926d07d",
+        "android_client_info": {
+          "package_name": "com.anik.promptverse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "753461422152-4v0g828q99deu75ibt3ficn0tn25pf34.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCAApOK-R9FuCt3u0qzDCJz21qLl-poWvg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "753461422152-4v0g828q99deu75ibt3ficn0tn25pf34.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
