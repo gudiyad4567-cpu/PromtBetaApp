@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import '../utils/video_helper.dart';
 import 'vn_template_detail_screen.dart';
 
@@ -21,7 +21,7 @@ class VnTemplatesList extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(
-            child: CircularProgressIndicator(color: AppColors.primaryDark),
+            child: CircularProgressIndicator(color: UiColors.primaryDark),
           );
         }
 
@@ -152,7 +152,7 @@ class VnTemplatesList extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryDark,
+                          color: UiColors.primaryDark,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: const Text(
@@ -185,7 +185,7 @@ class _ThumbFallback extends StatelessWidget {
     return const DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.lilac, AppColors.plum],
+          colors: [UiColors.lilac, UiColors.plum],
         ),
       ),
     );

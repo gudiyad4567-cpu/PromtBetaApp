@@ -1,13 +1,9 @@
-import 'dart:io';
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:video_player/video_player.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:gal/gal.dart';
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
+import '../utils/media_saver.dart';
 
 /// VN template detail: the template VIDEO on top, its QR code below, and
 /// buttons to download the video, the QR, or both to the phone gallery.
@@ -77,94 +73,17 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
       ..showSnackBar(SnackBar(content: Text(text)));
   }
 
-  // ---------------------------------------------------------------- helpers
-
-  Future<void> _ensureGalleryAccess() async {
-    final has = await Gal.hasAccess(toAlbum: true);
-    if (!has) {
-      final granted = await Gal.requestAccess(toAlbum: true);
-      if (!granted) {
-        throw Exception("Gallery permission denied");
-      }
-    }
-  }
-
-  /// Streams a remote file to a temp file (safe for large videos).
-  Future<String> _downloadToTemp(String url, String ext) async {
-    final dir = await getTemporaryDirectory();
-    final file = File(
-        '${dir.path}/vn_${DateTime.now().millisecondsSinceEpoch}.$ext');
-
-    final client = http.Client();
-    try {
-      final response = await client
-          .send(http.Request('GET', Uri.parse(url)))
-          .timeout(const Duration(seconds: 60));
-      if (response.statusCode != 200) {
-        throw Exception("Download failed (${response.statusCode})");
-      }
-      final sink = file.openWrite();
-      await response.stream.pipe(sink);
-    } finally {
-      client.close();
-    }
-    return file.path;
-  }
-
-  /// Renders the QR (from [qrLink]) to a PNG file with a white quiet-zone
-  /// border, so it scans reliably.
-  Future<String> _renderQrToTemp(String data) async {
-    final painter = QrPainter(
-      data: data,
-      version: QrVersions.auto,
-      gapless: true,
-    );
-
-    const double total = 1200;
-    const double pad = 100;
-
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, total, total),
-      Paint()..color = Colors.white,
-    );
-    canvas.translate(pad, pad);
-    painter.paint(canvas, const Size(total - 2 * pad, total - 2 * pad));
-
-    final image =
-        await recorder.endRecording().toImage(total.toInt(), total.toInt());
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    if (bytes == null) throw Exception("Could not create QR image");
-
-    final dir = await getTemporaryDirectory();
-    final file = File(
-        '${dir.path}/vn_qr_${DateTime.now().millisecondsSinceEpoch}.png');
-    await file.writeAsBytes(bytes.buffer.asUint8List());
-    return file.path;
-  }
-
-  String _extOf(String url, String fallback) {
-    final clean = url.split('?').first;
-    final dot = clean.lastIndexOf('.');
-    if (dot == -1 || clean.length - dot > 6) return fallback;
-    return clean.substring(dot + 1).toLowerCase();
-  }
-
   // -------------------------------------------------------------- downloads
 
   Future<bool> _saveVideo({bool silent = false}) async {
     if (_downloadingVideo) return false;
     setState(() => _downloadingVideo = true);
     try {
-      await _ensureGalleryAccess();
-      final path =
-          await _downloadToTemp(widget.videoUrl, _extOf(widget.videoUrl, 'mp4'));
-      await Gal.putVideo(path, album: 'PromptVerse');
+      await MediaSaver.saveVideo(widget.videoUrl);
       if (!silent) _msg("✅ Video saved to your gallery");
       return true;
     } catch (e) {
-      _msg("Video download failed: ${_friendly(e)}");
+      _msg("Video download failed: ${MediaSaver.friendlyError(e)}");
       return false;
     } finally {
       if (mounted) setState(() => _downloadingVideo = false);
@@ -175,16 +94,15 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
     if (!_hasQr || _downloadingQr) return false;
     setState(() => _downloadingQr = true);
     try {
-      await _ensureGalleryAccess();
-      final String path = _hasQrImage
-          ? await _downloadToTemp(
-              widget.qrImageUrl, _extOf(widget.qrImageUrl, 'png'))
-          : await _renderQrToTemp(widget.qrLink.trim());
-      await Gal.putImage(path, album: 'PromptVerse');
+      if (_hasQrImage) {
+        await MediaSaver.saveImage(widget.qrImageUrl);
+      } else {
+        await MediaSaver.saveQrFromText(widget.qrLink.trim());
+      }
       if (!silent) _msg("✅ QR saved to your gallery");
       return true;
     } catch (e) {
-      _msg("QR download failed: ${_friendly(e)}");
+      _msg("QR download failed: ${MediaSaver.friendlyError(e)}");
       return false;
     } finally {
       if (mounted) setState(() => _downloadingQr = false);
@@ -201,11 +119,6 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
     }
   }
 
-  String _friendly(Object e) {
-    final s = e.toString().replaceFirst('Exception: ', '');
-    return s.length > 90 ? '${s.substring(0, 90)}…' : s;
-  }
-
   // ------------------------------------------------------------------- UI
 
   Widget _qrCard(bool isDark) {
@@ -220,7 +133,7 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
           width: 200,
           height: 200,
           child: Center(
-            child: CircularProgressIndicator(color: AppColors.primaryDark),
+            child: CircularProgressIndicator(color: UiColors.primaryDark),
           ),
         ),
         errorWidget: (context, url, error) => const SizedBox(
@@ -245,7 +158,7 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isDark ? Colors.white12 : AppColors.primaryLight,
+          color: isDark ? Colors.white12 : UiColors.primaryLight,
           width: 1.5,
         ),
         boxShadow: [
@@ -262,7 +175,7 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: const [
               Icon(Icons.qr_code_2_rounded,
-                  color: AppColors.primaryDark, size: 20),
+                  color: UiColors.primaryDark, size: 20),
               SizedBox(width: 6),
               Text(
                 "Scan QR to open in VN",
@@ -343,7 +256,7 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
                                   color: Colors.black12,
                                   child: const Center(
                                     child: CircularProgressIndicator(
-                                      color: AppColors.primaryDark,
+                                      color: UiColors.primaryDark,
                                     ),
                                   ),
                                 ),
@@ -368,7 +281,7 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
               // ---- DOWNLOAD BUTTONS ----
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryDark,
+                  backgroundColor: UiColors.primaryDark,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -401,9 +314,9 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.primaryDark,
+                        foregroundColor: UiColors.primaryDark,
                         side: BorderSide(
-                          color: AppColors.primaryDark.withOpacity(0.4),
+                          color: UiColors.primaryDark.withOpacity(0.4),
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(
@@ -423,9 +336,9 @@ class _VnTemplateDetailScreenState extends State<VnTemplateDetailScreen> {
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primaryDark,
+                          foregroundColor: UiColors.primaryDark,
                           side: BorderSide(
-                            color: AppColors.primaryDark.withOpacity(0.4),
+                            color: UiColors.primaryDark.withOpacity(0.4),
                           ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           shape: RoundedRectangleBorder(

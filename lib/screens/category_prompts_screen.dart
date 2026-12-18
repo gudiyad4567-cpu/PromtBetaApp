@@ -1,4 +1,4 @@
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,13 +16,15 @@ class CategoryPromptsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            const Icon(Icons.auto_awesome, size: 18, color: AppColors.primary),
-            const SizedBox(width: 6),
-            Text(category),
-          ],
+        title: Text(
+          category,
+          style: const TextStyle(
+            color: UiColors.primaryDark,
+            fontWeight: FontWeight.w800,
+            fontSize: 24,
+          ),
         ),
+        centerTitle: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
@@ -49,7 +51,7 @@ class CategoryPromptsScreen extends StatelessWidget {
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator(color: AppColors.primaryDark));
+                return const Center(child: CircularProgressIndicator(color: UiColors.primaryDark));
               }
 
               if (snapshot.hasError) {

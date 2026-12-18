@@ -30,3 +30,9 @@
   flutter run --dart-define-from-file=env.json
   flutter build appbundle --release --dart-define-from-file=env.json
 - env.json is git-ignored. ROTATE the old key in OneSignal (it was in the old code).
+
+## Round 2 (screenshots wala design)
+New/replaced screens: home_screen, categories_screen, category_prompts_screen, prompt_detail_screen,
+video_preview_screen, about_screen, legal_screen, vn_templates_screen, vn_template_detail_screen, vn_template_admin_screen
+New helpers: widgets/prompt_action_buttons.dart, utils/media_saver.dart, theme/ui_colors.dart, data/categories.dart (12 categories)
+New assets: assets/logos/{gemini,chatgpt,flow}.png, assets/app_logo.png

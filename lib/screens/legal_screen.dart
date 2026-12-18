@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 
 /// Which legal document to show.
 enum LegalDoc { privacy, terms }
@@ -24,8 +24,8 @@ class LegalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color textColor = isDark ? Colors.white : AppColors.slateText;
-    final Color subColor = isDark ? Colors.grey.shade400 : AppColors.slateMuted;
+    final Color textColor = isDark ? Colors.white : UiColors.slateText;
+    final Color subColor = isDark ? Colors.grey.shade400 : UiColors.slateMuted;
     final sections = _isPrivacy ? _privacySections : _termsSections;
 
     return Scaffold(
@@ -46,7 +46,7 @@ class LegalScreen extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [AppColors.primaryDark, AppColors.primaryDeep],
+                  colors: [UiColors.primaryDark, UiColors.primaryDeep],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -134,7 +134,7 @@ class _SectionView extends StatelessWidget {
             style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppColors.primaryDark,
+              color: UiColors.primaryDark,
             ),
           ),
           const SizedBox(height: 8),
@@ -158,7 +158,7 @@ class _SectionView extends StatelessWidget {
                       width: 6,
                       height: 6,
                       decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                        color: UiColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),

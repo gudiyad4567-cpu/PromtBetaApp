@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 import 'legal_screen.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -23,9 +23,9 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final Color textColor = isDark ? Colors.white : AppColors.slateText;
-    final Color subTextColor = isDark ? Colors.grey.shade400 : AppColors.slateMuted;
-    final Color cardBg = isDark ? AppColors.darkSurface : Colors.white;
+    final Color textColor = isDark ? Colors.white : UiColors.slateText;
+    final Color subTextColor = isDark ? Colors.grey.shade400 : UiColors.slateMuted;
+    final Color cardBg = isDark ? UiColors.darkSurface : Colors.white;
     final Color borderColor = isDark ? Colors.white12 : const Color(0xFFE2E8F0);
 
     return Scaffold(
@@ -35,7 +35,7 @@ class AboutScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(7),
               decoration: BoxDecoration(
-                color: AppColors.primaryDark,
+                color: UiColors.primaryDark,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.info_outline, color: Colors.white, size: 18),
@@ -45,7 +45,7 @@ class AboutScreen extends StatelessWidget {
               "About",
               style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: isDark ? Colors.white : AppColors.primaryDark,
+                color: isDark ? Colors.white : UiColors.primaryDark,
               ),
             ),
           ],
@@ -64,14 +64,14 @@ class AboutScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 26),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppColors.primaryDark, AppColors.primaryDeep],
+                    colors: [UiColors.primaryDark, UiColors.primaryDeep],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryDark.withOpacity(0.35),
+                      color: UiColors.primaryDark.withOpacity(0.35),
                       blurRadius: 22,
                       offset: const Offset(0, 10),
                     ),
@@ -143,7 +143,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.auto_awesome,
-                iconColor: AppColors.primaryDark,
+                iconColor: UiColors.primaryDark,
                 title: "About PromptVerse",
                 child: Column(
                   children: [
@@ -185,7 +185,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.flag_outlined,
-                iconColor: AppColors.primaryDark,
+                iconColor: UiColors.primaryDark,
                 title: "Our Mission",
                 child: Text(
                   "We believe great AI results start with a great prompt. PromptVerse exists to remove the guesswork — handing you tested, high-performing prompts so you can go from idea to image in seconds, not hours of trial and error.",
@@ -201,7 +201,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.star_outline_rounded,
-                iconColor: AppColors.accent,
+                iconColor: UiColors.accent,
                 title: "Key Features",
                 child: Column(
                   children: [
@@ -260,7 +260,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.auto_awesome_outlined,
-                iconColor: AppColors.primaryDark,
+                iconColor: UiColors.primaryDark,
                 title: "Why PromptVerse?",
                 child: Text(
                   "Unlike scattered prompt lists across forums and social media, PromptVerse organizes everything in one clean, searchable place — reviewed for quality and kept fresh with regular additions, so you always know what you're pasting is worth your time.",
@@ -276,7 +276,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.shield_outlined,
-                iconColor: AppColors.primaryDark,
+                iconColor: UiColors.primaryDark,
                 title: "Your Privacy",
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,7 +329,7 @@ class AboutScreen extends StatelessWidget {
                 borderColor: borderColor,
                 textColor: textColor,
                 icon: Icons.mail_outline_rounded,
-                iconColor: AppColors.accent,
+                iconColor: UiColors.accent,
                 title: "Contact & Support",
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,20 +345,20 @@ class AboutScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryDark.withOpacity(0.08),
+                          color: UiColors.primaryDark.withOpacity(0.08),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: const [
-                            Icon(Icons.email_outlined, size: 16, color: AppColors.primaryDark),
+                            Icon(Icons.email_outlined, size: 16, color: UiColors.primaryDark),
                             SizedBox(width: 8),
                             Text(
                               "support@promptverse.app",
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primaryDark,
+                                color: UiColors.primaryDark,
                               ),
                             ),
                           ],
@@ -437,8 +437,8 @@ class AboutScreen extends StatelessWidget {
 
   ButtonStyle _legalButtonStyle() {
     return OutlinedButton.styleFrom(
-      foregroundColor: AppColors.primaryDark,
-      side: BorderSide(color: AppColors.primaryDark.withOpacity(0.4)),
+      foregroundColor: UiColors.primaryDark,
+      side: BorderSide(color: UiColors.primaryDark.withOpacity(0.4)),
       padding: const EdgeInsets.symmetric(vertical: 12),
       textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -536,7 +536,7 @@ class _InfoPoint extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.only(top: 3),
-            child: Icon(Icons.check_circle, size: 15, color: AppColors.primary),
+            child: Icon(Icons.check_circle, size: 15, color: UiColors.primary),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -578,10 +578,10 @@ class _FeatureRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primaryDark.withOpacity(0.1),
+              color: UiColors.primaryDark.withOpacity(0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Icon(icon, size: 18, color: AppColors.primaryDark),
+            child: Icon(icon, size: 18, color: UiColors.primaryDark),
           ),
           const SizedBox(width: 12),
           Expanded(

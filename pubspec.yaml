@@ -76,4 +76,7 @@ flutter:
     - assets/splash.png
     - assets/splash_logo.png
     - assets/app_logo.png
+    - assets/logos/flow.png
+    - assets/logos/chatgpt.png
+    - assets/logos/gemini.png
     - assets/signature.png

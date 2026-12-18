@@ -4,31 +4,33 @@ import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../config/ad_config.dart';
 
-/// Shows a full-screen (skippable) interstitial ad, then continues with
-/// whatever the user was trying to do.
+/// Shows a full-screen, skippable interstitial ad and then continues with
+/// whatever the user was doing (e.g. opening a prompt).
 ///
-/// IMPORTANT: ads can NEVER block the app. If the ad isn't loaded, failed,
-/// is on cooldown, or AdMob isn't initialised, the action simply runs
-/// immediately — the user never gets stuck.
+/// Ads can NEVER block the app: if no ad is ready / it failed / cooldown is
+/// running, the action simply runs immediately.
 class AdService {
   AdService._();
   static final AdService instance = AdService._();
 
   InterstitialAd? _interstitial;
   bool _isLoading = false;
+  bool _initStarted = false;
   bool _initialized = false;
   DateTime? _lastShownAt;
 
   bool get _supported => !kIsWeb && Platform.isAndroid;
 
-  /// Call once at app start (after Firebase). Never throws.
+  /// Safe to call many times (e.g. from Home's initState). Never throws.
   Future<void> init() async {
-    if (!_supported) return;
+    if (!_supported || _initStarted) return;
+    _initStarted = true;
     try {
       await MobileAds.instance.initialize();
       _initialized = true;
       _loadInterstitial();
     } catch (e) {
+      _initStarted = false; // allow a retry next time
       debugPrint('AdMob init error: $e');
     }
   }
@@ -60,13 +62,12 @@ class AdService {
         AdConfig.minSecondsBetweenAds;
   }
 
-  /// Shows an interstitial (if ready & allowed) and then runs [action].
-  /// [action] is guaranteed to run exactly once.
+  /// Shows an interstitial (if ready & allowed), then runs [action] exactly once.
   void showThen(BuildContext context, VoidCallback action) {
     final ad = _interstitial;
 
     if (!_supported || ad == null || !_cooldownPassed) {
-      // No ad to show right now — just continue, and warm up the next one.
+      init(); // no-op if already started
       _loadInterstitial();
       action();
       return;

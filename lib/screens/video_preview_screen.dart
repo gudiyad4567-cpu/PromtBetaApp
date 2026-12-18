@@ -1,11 +1,14 @@
-import '../theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
+import '../theme/ui_colors.dart';
 import '../services/rating_service.dart';
 import '../widgets/rating_dialog.dart';
+import '../widgets/prompt_action_buttons.dart';
+import '../utils/media_saver.dart';
 
+/// Video prompt detail: video, prompt text, Copy + Download (video),
+/// and direct "open in Gemini / Flow" buttons (prompt is copied automatically).
 class VideoPreviewScreen extends StatefulWidget {
   final String videoUrl;
   final String caption;
@@ -26,6 +29,7 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _hasError = false;
+  bool _downloading = false;
 
   @override
   void initState() {
@@ -51,113 +55,207 @@ class _VideoPreviewScreenState extends State<VideoPreviewScreen> {
     super.dispose();
   }
 
-  Future<void> _afterCopy(BuildContext context) async {
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _afterCopy() async {
     final shouldPrompt = await RatingService.registerCopyAndCheckShouldPrompt();
-    if (shouldPrompt && context.mounted) {
+    if (shouldPrompt && mounted) {
       showDialog(context: context, builder: (_) => const RatingDialog());
     }
   }
 
-  Future<void> _copyAndOpenGemini(BuildContext context) async {
+  Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: widget.caption));
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Prompt copied! Opening Gemini...")),
-      );
+    _snack("Prompt copied!");
+    await _afterCopy();
+  }
+
+  Future<void> _copyAndOpen(String url, String appName) async {
+    await Clipboard.setData(ClipboardData(text: widget.caption));
+    _snack("Prompt copied! Opening $appName...");
+    final ok = await openExternal(url);
+    if (!ok) _snack("Could not open $appName");
+    await _afterCopy();
+  }
+
+  Future<void> _download() async {
+    if (_downloading) return;
+    setState(() => _downloading = true);
+    try {
+      await MediaSaver.saveVideo(widget.videoUrl);
+      _snack("✅ Video saved to your gallery");
+    } catch (e) {
+      _snack("Download failed: ${MediaSaver.friendlyError(e)}");
+    } finally {
+      if (mounted) setState(() => _downloading = false);
     }
-    final uri = Uri.parse("https://gemini.google.com/app");
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-    await _afterCopy(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final double bottomInset = MediaQuery.of(context).padding.bottom;
+    final bool hasCaption = widget.caption.trim().isNotEmpty;
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.category), backgroundColor: Colors.transparent, elevation: 0),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: _isInitialized ? _controller!.value.aspectRatio : 9 / 16,
-                  child: _hasError
-                      ? Container(
-                          color: Colors.grey[300],
-                          child: const Center(child: Icon(Icons.broken_image, size: 50)),
-                        )
-                      : _isInitialized
-                          ? GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
-                                });
-                              },
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  VideoPlayer(_controller!),
-                                  if (!_controller!.value.isPlaying)
-                                    const Icon(Icons.play_circle_fill, color: Colors.white70, size: 56),
-                                ],
-                              ),
-                            )
-                          : Container(
-                              color: Colors.black12,
-                              child: const Center(child: CircularProgressIndicator(color: AppColors.primaryDark)),
+      appBar: AppBar(
+        title: Text(
+          widget.category,
+          style: const TextStyle(
+            color: UiColors.primaryDark,
+            fontWeight: FontWeight.w800,
+            fontSize: 24,
+          ),
+        ),
+        centerTitle: false,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 24 + bottomInset),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ---- Video ----
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.6,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: AspectRatio(
+                    aspectRatio:
+                        _isInitialized ? _controller!.value.aspectRatio : 16 / 9,
+                    child: _hasError
+                        ? Container(
+                            color: Colors.grey.withOpacity(0.25),
+                            child: const Center(
+                              child: Icon(Icons.broken_image, size: 50),
                             ),
+                          )
+                        : _isInitialized
+                            ? GestureDetector(
+                                onTap: () {
+                                  setState(() {
+                                    _controller!.value.isPlaying
+                                        ? _controller!.pause()
+                                        : _controller!.play();
+                                  });
+                                },
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    VideoPlayer(_controller!),
+                                    if (!_controller!.value.isPlaying)
+                                      const Icon(Icons.play_circle_fill,
+                                          color: Colors.white70, size: 56),
+                                  ],
+                                ),
+                              )
+                            : Container(
+                                color: Colors.black12,
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: UiColors.primaryDark,
+                                  ),
+                                ),
+                              ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 18),
-              if (widget.caption.trim().isNotEmpty) ...[
-                const Text("Prompt:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(height: 6),
-                Text(widget.caption, style: const TextStyle(fontSize: 14, height: 1.4)),
-                const SizedBox(height: 24),
+            ),
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        ),
-                        icon: const Icon(Icons.copy_rounded, color: AppColors.primaryDark),
-                        label: const Text("Copy", style: TextStyle(color: AppColors.primaryDark)),
-                        onPressed: () async {
-                          Clipboard.setData(ClipboardData(text: widget.caption));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Prompt Copied!")),
-                          );
-                          await _afterCopy(context);
-                        },
-                      ),
-                    ),
-                  ],
+            const SizedBox(height: 22),
+
+            if (hasCaption) ...[
+              const Text(
+                "Prompt",
+                style: TextStyle(
+                  color: UiColors.primaryDark,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 24,
                 ),
-                const SizedBox(height: 12),
-                // Only Gemini here — no GPT button for video prompts
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryLight,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+              const SizedBox(height: 14),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: isDark ? UiColors.darkSurface : Colors.white,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: isDark ? Colors.white12 : UiColors.border,
+                    width: 1.5,
+                  ),
+                ),
+                child: SelectableText(
+                  widget.caption,
+                  style: TextStyle(
+                    fontSize: 16.5,
+                    height: 1.6,
+                    color: isDark ? Colors.white : UiColors.slateText,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+            ],
+
+            // ---- Copy + Download ----
+            Row(
+              children: [
+                if (hasCaption) ...[
+                  Expanded(
+                    child: PillButton(
+                      label: "Copy",
+                      icon: Icons.copy_rounded,
+                      color: UiColors.primaryDark,
+                      onPressed: _copy,
                     ),
-                    icon: const Icon(Icons.auto_awesome, color: AppColors.primaryDark),
-                    label: const Text("Open Gemini", style: TextStyle(color: AppColors.primaryDark)),
-                    onPressed: () => _copyAndOpenGemini(context),
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: PillButton(
+                    label: "Download",
+                    icon: Icons.download_rounded,
+                    color: UiColors.primaryDeep,
+                    loading: _downloading,
+                    onPressed: _download,
                   ),
                 ),
               ],
+            ),
+
+            // ---- Gemini + Flow (real logos) ----
+            if (hasCaption) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: AiAppButton(
+                      label: "Gemini",
+                      logoAsset: 'assets/logos/gemini.png',
+                      onPressed: () => _copyAndOpen(AiLinks.gemini, "Gemini"),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: AiAppButton(
+                      label: "Flow",
+                      logoAsset: 'assets/logos/flow.png',
+                      onPressed: () => _copyAndOpen(AiLinks.flow, "Flow"),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

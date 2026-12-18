@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import '../theme/app_colors.dart';
+import '../theme/ui_colors.dart';
 
 /// Admin-only screen: add a VN template (video + QR) to Firestore
 /// collection `vn_templates`.
@@ -201,7 +201,7 @@ class _VnTemplateAdminScreenState extends State<VnTemplateAdminScreen> {
             const SizedBox(height: 24),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryDark,
+                backgroundColor: UiColors.primaryDark,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

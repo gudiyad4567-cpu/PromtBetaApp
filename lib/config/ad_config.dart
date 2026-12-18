@@ -1,24 +1,16 @@
-/// ===========================================================================
-///  ADMOB CONFIG  —  the ONLY place (besides AndroidManifest.xml) you edit
-///  when you get your real AdMob IDs.
-/// ===========================================================================
+/// ADMOB CONFIG — the only Dart file you edit for ad IDs.
 ///
-/// REAL IDs ARE NOW SET (useTestAds = false).
-/// While you are testing on your own phone, set useTestAds = true so you never
-/// click your own live ads (that can get the AdMob account banned).
-/// The App ID lives in android/app/src/main/AndroidManifest.xml.
+/// Real IDs are set below. While testing on YOUR OWN phone set
+/// [useTestAds] = true (clicking your own live ads can get the AdMob
+/// account banned). Release builds for Play Store: [useTestAds] = false.
 ///
-/// Your AdMob publisher ID is pub-8111739192333035, so your real IDs look like:
-///   App ID       : ca-app-pub-8111739192333035~1234567890   (has a "~")
-///   Ad unit ID   : ca-app-pub-8111739192333035/1234567890   (has a "/")
+/// The App ID itself lives in android/app/src/main/AndroidManifest.xml.
 class AdConfig {
   AdConfig._();
 
-  /// true  = Google's TEST ads (safe while developing; no revenue).
-  /// false = your REAL ads (do this only for the release you publish).
   static const bool useTestAds = false;
 
-  // Google's official test interstitial ad unit (always serves test ads).
+  // Google's official test interstitial (always serves test ads).
   static const String _testInterstitialUnitId =
       'ca-app-pub-3940256099942544/1033173712';
 
@@ -29,7 +21,7 @@ class AdConfig {
   static String get interstitialUnitId =>
       useTestAds ? _testInterstitialUnitId : _realInterstitialUnitId;
 
-  /// Minimum gap between two interstitial ads, so users are not annoyed
-  /// (and Play Store ratings don't suffer). Set to 0 to show on EVERY tap.
+  /// Minimum gap between two interstitial ads (seconds).
+  /// 0 = show on EVERY photo tap.
   static const int minSecondsBetweenAds = 60;
 }
