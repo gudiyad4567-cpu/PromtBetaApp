@@ -2,7 +2,7 @@ name: prompt_verse
 description: "A new Flutter project for AI Prompts"
 publish_to: 'none'
 
-version: 1.0.2+6
+version: 1.0.2+11
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -46,6 +46,9 @@ dev_dependencies:
   # Launcher Icons Generator
   flutter_launcher_icons: ^0.13.1
   rename: ^3.1.0
+
+dependency_overrides:
+  webview_flutter_android: 4.10.0
 
 # App Launcher Icon Config
 # App Launcher Icon Config

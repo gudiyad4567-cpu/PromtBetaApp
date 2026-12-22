@@ -16,7 +16,7 @@ plugins {
 
 android {
     namespace = "com.anik.promptverse"
-    compileSdk = 35
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     lint {
@@ -32,9 +32,9 @@ android {
 
     defaultConfig {
         applicationId = "com.anik.promptverse"
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = 36
-        versionCode = 6
+        versionCode = 11
         versionName = flutter.versionName
     }
 

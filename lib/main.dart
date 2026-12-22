@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -5,11 +6,30 @@ import 'screens/splash_screen.dart';
 import 'services/theme_controller.dart';
 import 'services/notification_service.dart';
 import 'services/ad_service.dart';
+import 'services/error_reporter.dart';
 import 'theme/app_colors.dart';
 
-void main() async {
+void main() {
+  // Har uncaught error (async bhi) ErrorReporter me jaata hai -> app me popup (Copy + Close)
+  runZonedGuarded(
+    () async {
+      try {
+        await _start();
+      } catch (e, st) {
+        // App start hi nahi ho paya -> full-screen error page (Copy + Close)
+        ErrorReporter.showFatal(e, st, source: 'Startup crash');
+      }
+    },
+    (error, stack) => ErrorReporter.report(error, stack, source: 'Async (zone)'),
+  );
+}
+
+Future<void> _start() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+
+  // Flutter + platform errors ko app ke andar dikhane ke liye
+  ErrorReporter.install();
 
   // FIX (Problem 1 diagnosis): Flutter's default ErrorWidget in release
   // builds is a plain grey box with NO text — that's almost certainly what
@@ -38,12 +58,22 @@ void main() async {
 
   try {
     await Firebase.initializeApp();
-  } catch (e) {
+  } catch (e, st) {
     debugPrint("Firebase Initialization Error: $e");
+    ErrorReporter.report(e, st, source: 'Startup: Firebase.initializeApp');
   }
 
-  await ThemeController.loadTheme();
-  await NotificationService.init();
+  try {
+    await ThemeController.loadTheme();
+  } catch (e, st) {
+    ErrorReporter.report(e, st, source: 'Startup: ThemeController');
+  }
+
+  try {
+    await NotificationService.init();
+  } catch (e, st) {
+    ErrorReporter.report(e, st, source: 'Startup: NotificationService');
+  }
 
   // AdMob: started in the background so it never delays app launch.
   // (AdService.init() catches its own errors — ads can never crash the app.)
@@ -53,6 +83,7 @@ void main() async {
   // it right after its own first frame is painted, so the native splash and the
   // Flutter splash overlap perfectly (no white/blank flash, no logo "jump").
   runApp(const MyApp());
+  ErrorReporter.markStarted(); // start se pehle ke errors ab popup me dikhenge
 }
 
 class MyApp extends StatelessWidget {
@@ -64,6 +95,7 @@ class MyApp extends StatelessWidget {
       valueListenable: ThemeController.themeMode,
       builder: (context, currentMode, _) {
         return MaterialApp(
+          navigatorKey: ErrorReporter.navigatorKey, // error popup ke liye
           title: 'Prompt Beta',
           debugShowCheckedModeBanner: false,
           themeMode: currentMode,

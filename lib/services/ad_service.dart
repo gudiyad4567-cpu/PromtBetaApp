@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import '../config/ad_config.dart';
+import 'error_reporter.dart';
 
 /// Shows a full-screen, skippable interstitial ad and then continues with
 /// whatever the user was doing (e.g. opening a prompt).
@@ -32,6 +33,7 @@ class AdService {
     } catch (e) {
       _initStarted = false; // allow a retry next time
       debugPrint('AdMob init error: $e');
+      ErrorReporter.reportAd('AdMob init failed', e);
     }
   }
 
@@ -48,6 +50,14 @@ class AdService {
         },
         onAdFailedToLoad: (error) {
           debugPrint('Interstitial failed to load: $error');
+          ErrorReporter.reportAd(
+            'Interstitial load failed',
+            'code ${error.code} | ${error.message}\n'
+            '(code 3 = No fill: ad inventory nahi mila. Nayi ad unit/unpublished app par normal hai.\n'
+            ' code 1 = Invalid request: App ID / Ad Unit ID galat.\n'
+            ' code 2 = Network error, code 0 = Internal error)\n'
+            'AdUnit: ${AdConfig.interstitialUnitId}',
+          );
           _interstitial = null;
           _isLoading = false;
         },
@@ -89,6 +99,7 @@ class AdService {
       },
       onAdFailedToShowFullScreenContent: (ad, error) {
         debugPrint('Interstitial failed to show: $error');
+        ErrorReporter.reportAd('Interstitial show failed', 'code ${error.code} | ${error.message}');
         ad.dispose();
         _interstitial = null;
         _loadInterstitial();
