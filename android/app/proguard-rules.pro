@@ -6,16 +6,10 @@
 -keep class io.flutter.**  { *; }
 -keep class io.flutter.plugins.**  { *; }
 
-# Firebase
--keep class com.google.firebase.** { *; }
--keep class com.google.android.gms.** { *; }
+# Keep Flutter plugin entrypoints used by the embedding.
+-keep class io.flutter.plugins.googlemobileads.** { *; }
+-keep class io.flutter.plugins.videoplayer.** { *; }
 
-# Google Sign-In
--keep class com.google.android.gms.auth.** { *; }
-
-# OneSignal
--keep class com.onesignal.** { *; }
-
-# Fix for missing Play Core split install classes (deferred components not used)
+# Keep deferred-component APIs out of this app: Google's core split classes are
+# optional and should not inflate the bundle.
 -dontwarn com.google.android.play.core.**
--keep class com.google.android.play.core.** { *; }
